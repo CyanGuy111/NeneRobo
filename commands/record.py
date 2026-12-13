@@ -35,7 +35,7 @@ async def log_score(interaction: discord.Interaction,
             continue
 
         try:
-            level = float(song.get('Ingame Constant', 0.0))
+            level = float(song.get('Internal Constant', 0.0))
         except (TypeError, ValueError):
             continue
 
@@ -45,14 +45,12 @@ async def log_score(interaction: discord.Interaction,
         if highest_level is not None and level > highest_level:
             continue
 
-        c_game = song.get('Ingame Constant')
-
         if clear_type == 'AP':
             obg_const = song.get('AP Constant')
         else:
             obg_const = song.get('FC Constant')
 
-        const = get_b30_const(obg_const, c_game, song.get('Difficulty'))
+        const = get_b30_const(obg_const, level, song.get('Difficulty'))
 
         key = f"{song.get('ID')}_{song.get('Difficulty')}"
 
@@ -93,14 +91,14 @@ async def log_single(interaction: discord.Interaction, song: str, difficulty: st
 
     await interaction.response.defer()
 
-    c_game = entry.get('Ingame Constant', 0.0)
+    level = float(entry.get('Internal Constant', 0.0))
 
     if clear_type == 'AP':
         obg_const = entry.get('AP Constant')
     else:
         obg_const = entry.get('FC Constant')
 
-    const = get_b30_const(obg_const, c_game, difficulty)
+    const = get_b30_const(obg_const, level, difficulty)
 
     song_id = entry.get('ID')
 
@@ -181,7 +179,7 @@ def register_b30_command(bot):
             info = interaction.client.data.get((song_id, difficulty))
 
             if is_japanese:
-                song_name = info.get('Japanese name') if info else 'Unknown'
+                song_name = info.get('Japanese Name') if info else 'Unknown'
             else:
                 song_name = info.get('Song Name') if info else 'Unknown'
 

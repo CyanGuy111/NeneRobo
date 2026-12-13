@@ -19,8 +19,9 @@ async def _react_kanade(interaction: discord.Interaction):
 
 @song_group.command(name="constant", description="Get song details")
 @app_commands.autocomplete(song=song_autocomplete, difficulty=diff_autocomplete)
-async def song_constant(interaction: discord.Interaction, song: str, difficulty: str = 'Master'):
+async def song_constant(interaction: discord.Interaction, song: str, difficulty: str = 'Master', secret: str = ''):
     entry = None
+    sparkles = False
 
     for info in interaction.client.data.values():
         if info.get('Song Name', '').lower() == song.lower() and info.get('Difficulty', '').lower() == difficulty.lower():
@@ -31,7 +32,14 @@ async def song_constant(interaction: discord.Interaction, song: str, difficulty:
         await interaction.response.send_message("Song not found!", ephemeral=True)
         return
 
-    song_lv = entry.get('Ingame Constant', 'N/A')
+    if secret.lower() == 'le internet':
+        sparkles = True
+
+    song_name = entry.get('Song Name', 'Unknown')
+    if sparkles:
+        song_name = ' ✨ '.join(song_name.split())
+
+    song_lv = entry.get('Internal Constant', 'N/A')
     FC_const = entry.get('FC Constant', 'N/A')
     AP_const = entry.get('AP Constant', 'N/A')
     dFC = entry.get('𝚫FC', 'N/A')
@@ -39,18 +47,18 @@ async def song_constant(interaction: discord.Interaction, song: str, difficulty:
     b30_FC = round(get_b30_const(FC_const, song_lv, difficulty), 1) if FC_const != '0.0' else 'N/A'
     b30_AP = round(get_b30_const(AP_const, song_lv, difficulty), 1) if AP_const != '0.0' else 'N/A'
     
-    jp_name = entry.get('Japanese name', 'N/A')
+    jp_name = entry.get('Japanese Name', 'N/A')
     note = f"**Note:** `{entry.get('Notes')}`" if entry.get('Notes') else ""
 
     embed = discord.Embed(
-        title=entry.get('Song Name', 'Unknown'),
-        description=f"**Difficulty:** {entry.get('Difficulty', 'Unknown')}\n"
-                    f"**JP name:** `{jp_name if jp_name != '' else 'N/A'}`\n"
-                    f"**Level:** `{song_lv}`\n"
-                    f"**FC Constant:** `{FC_const if FC_const != '0.0' else 'N/A'}{f" ± {dFC}" if dFC != "0.0" else ""}`\n"
-                    f"**AP Constant:** `{AP_const if AP_const != '0.0' else 'N/A'}{f" ± {dAP}" if dAP != "0.0" else ""}`\n"
-                    f"**B30:** `{b30_FC}/{b30_AP}`\n"
-                    + note
+        title=song_name,
+        description=f"{'✨ ' if sparkles else ''}**Difficulty:** {entry.get('Difficulty', 'Unknown')}\n"
+                    f"{'✨ ' if sparkles else ''}**JP name:** `{jp_name if jp_name != '' else 'N/A'}`\n"
+                    f"{'✨ ' if sparkles else ''}**Level:** `{song_lv}`\n"
+                    f"{'✨ ' if sparkles else ''}**FC Constant:** `{FC_const if FC_const != '0.0' else 'N/A'}{f" ± {dFC}" if dFC != "0.0" else ""}`\n"
+                    f"{'✨ ' if sparkles else ''}**AP Constant:** `{AP_const if AP_const != '0.0' else 'N/A'}{f" ± {dAP}" if dAP != "0.0" else ""}`\n"
+                    f"{'✨ ' if sparkles else ''}**B30:** `{b30_FC}/{b30_AP}`\n"
+                    f"{'' if not note else '✨ ' + note if sparkles else note}"
     )
     embed.set_thumbnail(url=get_img_url(int(entry.get('ID', 0))))
     await interaction.response.send_message(embed=embed)
@@ -88,7 +96,7 @@ async def song_randomizer(interaction: discord.Interaction,
 
     for song in interaction.client.data.values():
         try:
-            ingame_const = float(song.get('Ingame Constant', 0.0))
+            ingame_const = float(song.get('Internal Constant', 0.0))
         except (TypeError, ValueError):
             continue
 
