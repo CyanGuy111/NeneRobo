@@ -20,7 +20,11 @@ def get_b30_const(obg_const, ingame_const, difficulty=None):
     if difficulty == 'Append':
         return obg_val
 
-    obg_val = game_val + 0.9 * sigmoid(3.67 * (obg_val - game_val - 0.45)) # i LOVE magic numbers!!!!
+    if game_val >= 25:
+        obg_val = game_val + 0.4 * sigmoid(3.67 * (obg_val - game_val - 0.2)) # i LOVE magic numbers!!!!
+    else:   # there are no "+" levels below 25
+        obg_val = game_val + 0.9 * sigmoid(3.67 * (obg_val - game_val - 0.45))
+    
     return obg_val
 
 def get_img_url(song_id):

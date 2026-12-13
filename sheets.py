@@ -27,9 +27,9 @@ async def fetch_song_data() -> tuple[dict, list, list]:
         raw_data = await asyncio.to_thread(_fetch_obg_raw)
 
         if raw_data:
-            headers = raw_data[1][:9] + ['Notes']
+            headers = raw_data[1][:10] + ['Notes']
             headers[1] = "Song Name"
-            headers[2] = "Japanese name"
+            headers[2] = "Japanese Name"
             parsed = []
 
             for row in raw_data[2:]:
@@ -37,7 +37,7 @@ async def fetch_song_data() -> tuple[dict, list, list]:
                     continue
 
                 padded_row = row + ([""] * (20 - len(row)))
-                parsed.append(dict(zip(headers, padded_row[:9] + [padded_row[-1]])))
+                parsed.append(dict(zip(headers, padded_row[:10] + [padded_row[-1]])))
 
             data = {(i.get('ID'), i.get('Difficulty')): i for i in parsed if i.get('ID') and i.get('Difficulty')}
             unique_songs = sorted(list(set(info.get('Song Name', '') for info in data.values() if info.get('Song Name'))))

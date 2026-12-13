@@ -31,7 +31,7 @@ async def song_constant(interaction: discord.Interaction, song: str, difficulty:
         await interaction.response.send_message("Song not found!", ephemeral=True)
         return
 
-    song_lv = entry.get('Ingame Constant', 'N/A')
+    song_lv = entry.get('Internal Constant', 'N/A')
     FC_const = entry.get('FC Constant', 'N/A')
     AP_const = entry.get('AP Constant', 'N/A')
     dFC = entry.get('𝚫FC', 'N/A')
@@ -39,14 +39,14 @@ async def song_constant(interaction: discord.Interaction, song: str, difficulty:
     b30_FC = round(get_b30_const(FC_const, song_lv, difficulty), 1) if FC_const != '0.0' else 'N/A'
     b30_AP = round(get_b30_const(AP_const, song_lv, difficulty), 1) if AP_const != '0.0' else 'N/A'
     
-    jp_name = entry.get('Japanese name', 'N/A')
+    jp_name = entry.get('Japanese Name', 'N/A')
     note = f"**Note:** `{entry.get('Notes')}`" if entry.get('Notes') else ""
 
     embed = discord.Embed(
         title=entry.get('Song Name', 'Unknown'),
         description=f"**Difficulty:** {entry.get('Difficulty', 'Unknown')}\n"
                     f"**JP name:** `{jp_name if jp_name != '' else 'N/A'}`\n"
-                    f"**Level:** `{song_lv}`\n"
+                    f"**Level:** `{entry.get('Ingame Constant', 'N/A')}`\n"
                     f"**FC Constant:** `{FC_const if FC_const != '0.0' else 'N/A'}{f" ± {dFC}" if dFC != "0.0" else ""}`\n"
                     f"**AP Constant:** `{AP_const if AP_const != '0.0' else 'N/A'}{f" ± {dAP}" if dAP != "0.0" else ""}`\n"
                     f"**B30:** `{b30_FC}/{b30_AP}`\n"
@@ -88,7 +88,7 @@ async def song_randomizer(interaction: discord.Interaction,
 
     for song in interaction.client.data.values():
         try:
-            ingame_const = float(song.get('Ingame Constant', 0.0))
+            ingame_const = float(song.get('Internal Constant', 0.0))
         except (TypeError, ValueError):
             continue
 

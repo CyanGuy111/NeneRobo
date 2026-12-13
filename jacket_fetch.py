@@ -48,6 +48,7 @@ def download_jackets():
                 response = requests.get(en_url, timeout=10)
                 
             if response.status_code == 200:
+                os.makedirs(os.path.dirname(filename), exist_ok=True)
                 with open(filename, 'wb') as f:
                     f.write(response.content)
                 print(f"Downloaded: jacket_s_{song_id:03}.webp")

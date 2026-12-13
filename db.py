@@ -70,7 +70,7 @@ class ScoreDatabase:
             song_info = sheet_data.get((song_id, difficulty))
 
             if song_info:
-                c_game = song_info.get('Ingame Constant')
+                c_game = song_info.get('Internal Constant')
                 c_game = float(c_game) if c_game and c_game not in ['N/A', ''] else 0.0
 
                 if clear_type == 'AP':
